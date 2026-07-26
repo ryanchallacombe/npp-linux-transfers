@@ -1,0 +1,29 @@
+Test 1: Manually check connectivity with ping.
+a.
+On vm1 run ping <external IP address of vm2> (note output)
+b.
+On vm1 run ping <internal IP address of vm2> (note output)
+c.
+On vm2 run ping <internal IP address of vm4> (note output)
+Test 2: Manually check connectivity from vm1 to vm2 with netcat (on port 1234). Note output.
+a.
+On vm2 run “/usr/bin/nc -l -p 1234”
+b.
+On vm1 run “/usr/bin/nc -zv -w2 <external IP of vm2> 1234”
+(note: <external IP of vm2> means replace that with the external IP address of vm2 in your setup, which you can find in the Google Cloud console.)
+Test 3: Manually check connectivity from vm1 to vm2 with netcat (on port 5555).
+a.
+On vm2 run “/usr/bin/nc -l -p 5555”
+b.
+On vm1 run “/usr/bin/nc -zv -w2 <external IP of vm2> 5555”
+(note: <external IP of vm2> means replace that with the external IP address of vm2 in your setup, which you can find in the Google Cloud console.)
+Queries to Run with jq
+Run these jq queries and note the output of each. You’d run jq ‘<query>’ terraform_show_output.json (replacing <query> with one of the strings below – and watch for copy/paste adding line breaks).
+Query 1:
+.values.root_module.resources[] | select(.type == "google_compute_firewall" and .name == "tf-mod2-lab1-fwrule1").values.allow[] | select(. != "").ports[]
+Query 2:
+.values.root_module.resources[] | select(.type == "google_compute_network" and .name == "tf-mod2-lab1-vpc1") | .address
+Query 3:
+.values.root_module.resources | map(select(.address == "google_compute_instance.tf-mod2-lab1-vm1")) | .name
+Query 4:
+.values.root_module.resources[] | select(.type == "google_compute_subnetwork" and .name == "tf-mod2-lab1-sub1") | .values.ip_cidr_range
